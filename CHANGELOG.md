@@ -1,6 +1,7 @@
 # Changelog
 
 ## Non publié
+- 💿 **Nouvelle icône** : un disque vinyle avec une flèche de lecture (MouFlip, qui télécharge des clips, avait la même icône que lui ; il a maintenant la sienne). Remplacés : `icons/mouflopening.svg`, les trois PNG (512, 192, 180) et le favicon 32 px.
 - 🪟 **« Revenir à MouFloster / MouFlanga ? » dans la fenêtre du kit commun** (boutons « Revenir » et « Rester ici »), la même que dans MouFloster, au lieu de la fenêtre native du navigateur.
 
 ## [1.1] - 2026-10-27

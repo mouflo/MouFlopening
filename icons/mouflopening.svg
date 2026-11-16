@@ -2,15 +2,15 @@
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d31"/><stop offset="1" stop-color="#121315"/></linearGradient>
     <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8be083"/><stop offset="1" stop-color="#52b54b"/></linearGradient>
+    <clipPath id="barre"><rect x="104" y="112" width="304" height="68" rx="16"/></clipPath>
+    <g id="note"><ellipse cx="0" cy="62" rx="36" ry="27" transform="rotate(-18 0 62)"/><path d="M30 52 V-64 Q34 -2 92 22" fill="none" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 52 V-64" fill="none" stroke-width="18" stroke-linecap="round"/></g>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
   <rect x="6" y="6" width="500" height="500" rx="106" fill="none" stroke="#ffffff" stroke-opacity=".08" stroke-width="4"/>
-  <g transform="translate(-34 0)">
-  <path d="M196 340 V150 L344 118 V308" fill="none" stroke="#f3f3f3" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M196 196 L344 164" fill="none" stroke="#f3f3f3" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
-  <ellipse cx="160" cy="344" rx="46" ry="36" fill="#f3f3f3"/>
-  <ellipse cx="308" cy="312" rx="46" ry="36" fill="#f3f3f3"/>
-  <path d="M400 190 q34 52 0 104" fill="none" stroke="url(#gr)" stroke-width="22" stroke-linecap="round"/>
-  <path d="M434 156 q60 86 0 172" fill="none" stroke="url(#gr)" stroke-width="22" stroke-linecap="round" opacity=".7"/>
-  </g>
+  <circle cx="256" cy="256" r="172" fill="#1b1d20" stroke="#f3f3f3" stroke-width="22"/>
+  <circle cx="256" cy="256" r="136" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="5"/>
+  <circle cx="256" cy="256" r="108" fill="none" stroke="#ffffff" stroke-opacity=".18" stroke-width="5"/>
+  <path d="M116 190 A150 150 0 0 1 190 116" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="74" fill="url(#gr)"/>
+  <path d="M238 222 V290 L296 256 Z" fill="#1b1d20" stroke="#1b1d20" stroke-width="12" stroke-linejoin="round"/>
 </svg>
