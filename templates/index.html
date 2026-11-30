@@ -66,6 +66,8 @@
     .pill.ok { background:rgba(82,181,75,.18); color:#9bdc95; }
     .steps { padding:14px 4px; font-size:.9rem; min-height:60vh; }
     .stp { padding:3px 0; color:var(--muted); }
+    .stp-plus { cursor:pointer; color:var(--accent); }
+    .steps.encours { min-height:0; }
     .stp.cur { color:var(--text, #fff); font-weight:600; }
     .stp small { color:var(--muted); font-weight:400; margin-left:6px; }
     .spin { display:inline-block; width:12px; height:12px; margin-right:8px; border:2px solid var(--muted); border-top-color:var(--accent); border-radius:50%; animation:mfspin .8s linear infinite; vertical-align:-1px; }
@@ -206,8 +208,7 @@ let currentJob = null;      // opération en cours (pour pouvoir l'arrêter, ex.
 async function runJob(url, body, onSteps) {
     const start = body instanceof FormData ? await api(url, {method: 'POST', body}) : await post(url, body);
     if (start.error) return start;
-    const mine = {id: start.job, stop: false}; if (url.includes('search')) currentJob = mine;
-    suiviCoupe = false;      // nouvelle opération : on suit de nouveau la progression, jusqu'à ce que la personne fasse défiler elle-même   // seule une recherche s'arrête (pas un téléchargement)
+    const mine = {id: start.job, stop: false}; if (url.includes('search')) currentJob = mine;   // seule une recherche s'arrête (pas un téléchargement)
     const steps = []; let since = 0, fails = 0;
     for (;;) {
         await new Promise(r => setTimeout(r, 400));
@@ -227,18 +228,19 @@ function stopCurrentJob() {
     api('/api/job/' + id + '/cancel', {method: 'POST'}).catch(() => {});
 }
 // Sur téléphone la progression est sous l'écran : on la place à environ un tiers de la hauteur, et on la suit si elle redescend.
-// Dès que la personne fait défiler la page elle-même (doigt, molette, clavier), on arrête de la ramener jusqu'à la prochaine opération.
-let suiviCoupe = false;
-['touchmove', 'wheel'].forEach(t => window.addEventListener(t, () => { suiviCoupe = true; }, {passive: true}));
-window.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'End', 'Home', ' '].includes(e.key)) suiviCoupe = true; });
 function ensureVisible(el) {
-    if (suiviCoupe) return;
     const e = el.getBoundingClientRect();
     if (e.top < 70 || e.top > window.innerHeight * 0.6)
         window.scrollTo({top: Math.max(0, window.scrollY + e.top - window.innerHeight * 0.3), behavior: 'smooth'});
 }
+// Pendant le travail on ne montre que l'étape en cours et les 2 précédentes : la fenêtre reste petite, l'étape en cours toujours sous les yeux.
+// Les étapes plus anciennes sont repliées sur une ligne « ▸ N étapes faites » (un toucher les montre ou les cache).
+let etapesOuvertes = false;
+document.addEventListener('click', e => { if (e.target.closest('.stp-plus')) { etapesOuvertes = !etapesOuvertes; const l = document.querySelectorAll('.stp-old'); l.forEach(x => x.hidden = !etapesOuvertes); document.querySelectorAll('.stp-plus').forEach(x => x.textContent = (etapesOuvertes ? '▾ ' : '▸ ') + x.dataset.n + ' étape(s) faite(s)'); } });
 function stepsHtml(steps, elapsed, done) {
-    const past = steps.slice(0, -1).map(s => `<div class="stp done">✓ ${esc(s.text)}</div>`).join('');
+    const avant = steps.slice(0, -1), cache = done ? 0 : Math.max(0, avant.length - 2);
+    const past = (cache ? `<div class="stp stp-plus" data-n="${cache}">${etapesOuvertes ? '▾' : '▸'} ${cache} étape(s) faite(s)</div>` : '')
+        + avant.map((s, i) => `<div class="stp done${i < cache ? ' stp-old' : ''}"${i < cache && !etapesOuvertes ? ' hidden' : ''}>✓ ${esc(s.text)}</div>`).join('');
     const last = steps[steps.length - 1];
     const cur = done ? '' : `<div class="stp cur"><span class="spin"></span>${esc(last ? last.text : 'Démarrage…')} <small>${Math.floor(elapsed)} s</small></div>`;
     return past + (done && last ? `<div class="stp done">✓ ${esc(last.text)}</div>` : cur);
@@ -572,9 +574,9 @@ async function search(full) {
     const title = $('q').value.trim(); if (!title) return;
     stopCurrentJob();                                    // une seule recherche à la fois : l'ancienne (autre titre) est arrêtée
     const tgt = target, sel = selected;                  // les résultats appartiennent à CE titre, même si on change de titre entre-temps
-    $('cands').innerHTML = `<div class="steps"><div class="stp cur"><span class="spin"></span>Démarrage de la recherche…</div></div>`; note($('msg'), ''); ensureVisible($('cands'));
+    etapesOuvertes = false; $('cands').innerHTML = `<div class="steps encours"><div class="stp cur"><span class="spin"></span>Démarrage de la recherche…</div></div>`; note($('msg'), ''); ensureVisible($('cands'));
     const data = await runJob('/api/search', {title, cat: curCat, id: target.id, original: origOn, full: full === true, exclude: [...blockedVideos]},
-        (steps, el, done) => { $('cands').innerHTML = `<div class="steps">${stepsHtml(steps, el, done)}</div>`; if (!done) ensureVisible($('cands')); });
+        (steps, el, done) => { $('cands').innerHTML = `<div class="steps${done ? '' : ' encours'}">${stepsHtml(steps, el, done)}</div>`; if (!done) ensureVisible($('cands')); });
     if (data.cancelled || !target || target.id !== tgt.id) return;      // on est passé à un autre titre : résultats ignorés (la liste peut être relue entre-temps : on compare l'identifiant)
     if (data.error) { $('cands').innerHTML = ''; return note($('msg'), data.error, 'err'); }
     const res = data.results || [];
