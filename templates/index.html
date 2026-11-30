@@ -120,7 +120,8 @@
     .cands.collapsed .cand.chosen { border:1px solid var(--accent); cursor:pointer; }
     .cands.collapsed .cand.chosen h4::after { content:"  ▾ changer"; color:var(--muted); font-size:.8rem; font-weight:400; }
     .hint { color:var(--muted); font-size:.85rem; margin:0 0 10px; }
-    .livelog { margin-bottom:16px; padding:8px 14px 10px; position:sticky; top:0; z-index:5; box-shadow:0 6px 14px rgba(0,0,0,.45); }
+    .livelog { margin-bottom:16px; padding:8px 14px 10px; box-shadow:0 6px 14px rgba(0,0,0,.45); }
+    .livelog.encours { position:sticky; top:0; z-index:5; }      /* collé en haut seulement pendant un lot, sinon il cache la page */
     .livehead { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:.85rem; margin-bottom:6px; }
     .livewin { height:7.8em; overflow-y:auto; font:12px/1.55 ui-monospace,Menlo,Consolas,monospace; color:#9a9a9a; scroll-behavior:smooth; }
     .livewin.big { height:60vh; }
@@ -205,7 +206,8 @@ let currentJob = null;      // opération en cours (pour pouvoir l'arrêter, ex.
 async function runJob(url, body, onSteps) {
     const start = body instanceof FormData ? await api(url, {method: 'POST', body}) : await post(url, body);
     if (start.error) return start;
-    const mine = {id: start.job, stop: false}; if (url.includes('search')) currentJob = mine;   // seule une recherche s'arrête (pas un téléchargement)
+    const mine = {id: start.job, stop: false}; if (url.includes('search')) currentJob = mine;
+    suiviCoupe = false;      // nouvelle opération : on suit de nouveau la progression, jusqu'à ce que la personne fasse défiler elle-même   // seule une recherche s'arrête (pas un téléchargement)
     const steps = []; let since = 0, fails = 0;
     for (;;) {
         await new Promise(r => setTimeout(r, 400));
@@ -224,8 +226,13 @@ function stopCurrentJob() {
     currentJob.stop = true; const id = currentJob.id; currentJob = null;
     api('/api/job/' + id + '/cancel', {method: 'POST'}).catch(() => {});
 }
-// Sur téléphone la progression est sous l'écran : on la place à environ un tiers de la hauteur, et on la suit si elle redescend
+// Sur téléphone la progression est sous l'écran : on la place à environ un tiers de la hauteur, et on la suit si elle redescend.
+// Dès que la personne fait défiler la page elle-même (doigt, molette, clavier), on arrête de la ramener jusqu'à la prochaine opération.
+let suiviCoupe = false;
+['touchmove', 'wheel'].forEach(t => window.addEventListener(t, () => { suiviCoupe = true; }, {passive: true}));
+window.addEventListener('keydown', e => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'End', 'Home', ' '].includes(e.key)) suiviCoupe = true; });
 function ensureVisible(el) {
+    if (suiviCoupe) return;
     const e = el.getBoundingClientRect();
     if (e.top < 70 || e.top > window.innerHeight * 0.6)
         window.scrollTo({top: Math.max(0, window.scrollY + e.top - window.innerHeight * 0.3), behavior: 'smooth'});
@@ -640,6 +647,7 @@ async function pollBatch() {
     $('batchStart').style.display = s.running ? 'none' : ''; $('normStart').style.display = s.running ? 'none' : ''; $('batchStop').style.display = s.running ? '' : 'none';
     const msgs = (s.messages || []).concat(s.running && s.current ? ['⏳ ' + s.current + '…'] : []), win = $('batchLogTxt');
     $('batchLogBox').style.display = msgs.length && !closed ? '' : 'none';
+    $('batchLogBox').classList.toggle('encours', !!s.running);
     $('liveTitle').textContent = s.running ? (norm ? 'Normalisation en cours…' : 'Téléchargement en cours…') : 'Dernier traitement';
     if (win.dataset.n !== msgs.join('|').length + ':' + msgs.length) {     // on ne redessine que s'il y a du nouveau ; on suit la dernière ligne sauf si on a remonté la fenêtre à la main
         const atEnd = win.scrollHeight - win.scrollTop - win.clientHeight < 40;
