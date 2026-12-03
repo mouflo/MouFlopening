@@ -1,6 +1,7 @@
 # Changelog
 
 ## Non publié
+- 📱 **Titres de vidéos qui sortaient de l'écran** : un nom sans espaces (« I.Know.What.You.Did.Last.Summer.1997… ») débordait à droite au téléphone ; il passe maintenant à la ligne.
 - 📜 **L'étape en cours toujours visible pendant une recherche** : au téléphone, la liste des étapes d'une recherche YouTube (ou d'un téléchargement) grandissait sans arrêt, l'étape en cours finissait sous l'écran et la page sautait pour la suivre. Maintenant on ne montre que l'étape en cours et les 2 d'avant ; les plus anciennes sont repliées sur une ligne « ▸ N étape(s) faite(s) » (un toucher les montre). La fenêtre reste petite et ne bouge plus. Le cadre « Dernier traitement » ne reste plus collé en haut de l'écran quand aucun lot ne tourne (il cachait la page).
 - 💿 **Nouvelle icône** : un disque vinyle avec une flèche de lecture (MouFlip, qui télécharge des clips, avait la même icône que lui ; il a maintenant la sienne). Remplacés : `icons/mouflopening.svg`, les trois PNG (512, 192, 180) et le favicon 32 px.
 - 🪟 **« Revenir à MouFloster / MouFlanga ? » dans la fenêtre du kit commun** (boutons « Revenir » et « Rester ici »), la même que dans MouFloster, au lieu de la fenêtre native du navigateur.

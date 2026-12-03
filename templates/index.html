@@ -82,8 +82,9 @@
     .search-row input { flex:1; min-width:180px; }
     .current { background:var(--field); border-radius:6px; padding:10px 12px; margin-bottom:12px; font-size:.9rem; }
     .current audio { width:100%; margin-top:6px; }
-    .cand { background:var(--field); border-radius:6px; padding:12px; margin-bottom:12px; }
-    .cand h4 { margin:0 0 8px; font-size:1rem; font-weight:600; }
+    .cand { background:var(--field); border-radius:6px; padding:12px; margin-bottom:12px; min-width:0; overflow:hidden; }
+    /* un nom de fichier sans espace (« I.Know.What.You.Did… ») sortait de l'écran au téléphone : coupure n'importe où */
+    .cand h4 { margin:0 0 8px; font-size:1rem; font-weight:600; overflow-wrap:anywhere; word-break:break-word; }
     .cand h4 small { color:var(--muted); font-weight:400; margin-left:6px; }
     .theme { display:flex; align-items:center; gap:10px; padding:6px 0; border-top:1px solid var(--line); flex-wrap:wrap; }
     .theme .slug { width:48px; font-weight:600; color:var(--accent); }
